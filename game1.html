@@ -161,4 +161,907 @@
     <div class="hud-bar">
       <div class="hud-controls">
         <span><span class="key-badge">CLICK BIBLE</span> or <span class="key-badge">SPACE</span> Ascend &amp; Seek</span>
-        <span><span class="key-badge">4</span>
+        <span><span class="key-badge">4</span> Verse Escape Boost</span>
+      </div>
+      <button id="musicToggleBtn" class="music-btn" type="button">🎵 Worship Music: ON</button>
+    </div>
+  </div>
+
+  <div class="youtube-dock">
+    <div class="youtube-label">
+      <h3>🎶 Worship Background Track</h3>
+      <p>Press Play on the player right here if you would like to listen to your YouTube worship song while escaping the fire pit!</p>
+    </div>
+    <div class="youtube-embed-wrap">
+      <iframe
+        width="280"
+        height="72"
+        src="https://www.youtube.com/embed/7JQYtN1MGPM?si=tP4XD_SGDnoV3dp3"
+        title="YouTube Worship Song"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EASY-TO-TWEAK GAMEPLAY CONSTANTS
+    // =========================================================================
+    const PLAYER_MOVE_SPEED   = 4.6;   // Horizontal speed toward clicked Bible book
+    const JUMP_ASCEND_FORCE   = -7.2;  // Upward lift when pressing SPACE or clicking a Bible
+    const GRAVITY_PULL        = 0.25;  // Downward pull toward the fire pit
+    const BOOK_SPAWN_RATE     = 95;    // Frames between new Bible book spawns (lower = faster)
+    const MAX_BOOKS_ON_SCREEN = 6;     // Maximum floating Books of the Bible at once
+    const FIRE_PIT_SPEED      = 2.6;   // Horizontal patrol speed of the moving fire pit
+    const VERSE_BOOST_POWER   = -11.5; // Strong upward burst when pressing key "4"
+    const VERSE_COOLDOWN_MAX  = 180;   // Frames before key "4" Verse Escape recharges (180 = ~3s)
+    const WIN_SCORE_TARGET    = 15;    // Books collected to ascend into Heaven and win
+    const MUSIC_TEMPO_BPM     = 74;    // Tempo for the built-in worship synthesizer
+
+    // =========================================================================
+    // ALL 66 BOOKS OF THE BIBLE WITH UPLIFTING VERSES
+    // =========================================================================
+    const BIBLE_BOOKS = [
+      { book: "Génesis 1:1", verse: "En el principio creó Dios los cielos y la tierra." },
+      { book: "Éxodo 14:14", verse: "Jehová peleará por vosotros, y vosotros estaréis tranquilos." },
+      { book: "Levítico 26:12", verse: "Andaré entre vosotros, y yo seré vuestro Dios." },
+      { book: "Números 6:24", verse: "Jehová te bendiga, y te guarde." },
+      { book: "Deuteronomio 31:6", verse: "Esforzaos y cobrad ánimo; Jehová tu Dios va contigo." },
+      { book: "Josué 1:9", verse: "Mira que te mando que te esfuerces y seas valiente." },
+      { book: "Jueces 6:12", verse: "Jehová está contigo, varón esforzado y valiente." },
+      { book: "Rut 1:16", verse: "Tu pueblo será mi pueblo, y tu Dios mi Dios." },
+      { book: "1 Samuel 17:47", verse: "De Jehová es la batalla, y él os entregará en nuestras manos." },
+      { book: "2 Samuel 22:2", verse: "Jehová es mi roca y mi fortaleza, y mi libertador." },
+      { book: "1 Reyes 8:57", verse: "Esté con nosotros Jehová nuestro Dios, como estuvo con nuestros padres." },
+      { book: "2 Reyes 6:16", verse: "No tengas miedo, porque más son los que están con nosotros." },
+      { book: "1 Crónicas 16:34", verse: "Aclamad a Jehová, porque él es bueno; porque su misericordia es eterna." },
+      { book: "2 Crónicas 7:14", verse: "Si se humillare mi pueblo, yo oiré desde los cielos." },
+      { book: "Esdras 8:22", verse: "La mano de nuestro Dios es para bien sobre todos los que le buscan." },
+      { book: "Nehemías 8:10", verse: "El gozo de Jehová es vuestra fuerza." },
+      { book: "Ester 4:14", verse: "¿Y quién sabe si para esta hora has llegado al reino?" },
+      { book: "Job 19:25", verse: "Yo sé que mi Redentor vive." },
+      { book: "Salmos 23:1", verse: "Jehová es mi pastor; nada me faltará." },
+      { book: "Proverbios 3:5", verse: "Fíate de Jehová de todo tu corazón." },
+      { book: "Eclesiastés 3:1", verse: "Todo tiene su tiempo debajo del cielo." },
+      { book: "Cantares 2:16", verse: "Mi amado es mío, y yo suya." },
+      { book: "Isaías 41:10", verse: "No temas, porque yo estoy contigo; no desmayes." },
+      { book: "Jeremías 29:11", verse: "Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová." },
+      { book: "Lamentaciones 3:22", verse: "Por la misericordia de Jehová no hemos sido consumidos." },
+      { book: "Ezequiel 36:26", verse: "Os daré corazón nuevo, y pondré espíritu nuevo dentro de vosotros." },
+      { book: "Daniel 3:25", verse: "He aquí yo veo cuatro varones sueltos que se pasean en medio del fuego." },
+      { book: "Oseas 6:3", verse: "Conoceremos, y proseguiremos en conocer a Jehová." },
+      { book: "Joel 2:28", verse: "Derramaré mi Espíritu sobre toda carne." },
+      { book: "Amós 5:4", verse: "Buscadme, y viviréis." },
+      { book: "Abdías 1:17", verse: "Mas en el monte de Sion habrá un remanente que se salve." },
+      { book: "Jonás 2:9", verse: "La salvación es de Jehová." },
+      { book: "Miqueas 7:7", verse: "Mas yo a Jehová miraré, esperaré al Dios de mi salvación." },
+      { book: "Nahúm 1:7", verse: "Jehová es bueno, fortaleza en el día de la angustia." },
+      { book: "Habacuc 3:19", verse: "Jehová el Señor es mi fortaleza." },
+      { book: "Sofonías 3:17", verse: "Jehová está en medio de ti, poderoso, él salvará." },
+      { book: "Hageo 2:9", verse: "La gloria postrera de esta casa será mayor que la primera." },
+      { book: "Zacarías 4:6", verse: "No con ejército, ni con fuerza, sino con mi Espíritu." },
+      { book: "Malaquías 4:2", verse: "A vosotros los que teméis mi nombre, nacerá el Sol de justicia." },
+      { book: "Mateo 11:28", verse: "Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar." },
+      { book: "Marcos 9:23", verse: "Al que cree todo le es posible." },
+      { book: "Lucas 1:37", verse: "Porque nada hay imposible para Dios." },
+      { book: "Juan 3:16", verse: "Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito." },
+      { book: "Hechos 16:31", verse: "Cree en el Señor Jesucristo, y serás salvo." },
+      { book: "Romanos 8:31", verse: "Si Dios es por nosotros, ¿quién contra nosotros?" },
+      { book: "1 Corintios 13:13", verse: "Y ahora permanecen la fe, la esperanza y el amor; el mayor es el amor." },
+      { book: "2 Corintios 5:17", verse: "De modo que si alguno está en Cristo, nueva criatura es." },
+      { book: "Gálatas 5:1", verse: "Estad, pues, firmes en la libertad con que Cristo nos hizo libres." },
+      { book: "Efesios 2:8", verse: "Porque por gracia sois salvos por medio de la fe." },
+      { book: "Filipenses 4:13", verse: "Todo lo puedo en Cristo que me fortalece." },
+      { book: "Colosenses 3:2", verse: "Poned la mira en las cosas de arriba, no en las de la tierra." },
+      { book: "1 Tesalonicenses 5:16", verse: "Estad siempre gozosos." },
+      { book: "2 Tesalonicenses 3:3", verse: "Fiel es el Señor, que os afirmará y guardará del mal." },
+      { book: "1 Timoteo 6:12", verse: "Pelea la buena batalla de la fe, echa mano de la vida eterna." },
+      { book: "2 Timoteo 1:7", verse: "Porque no nos ha dado Dios espíritu de cobardía, sino de poder y amor." },
+      { book: "Tito 2:11", verse: "Porque la gracia de Dios se ha manifestado para salvación." },
+      { book: "Filemón 1:6", verse: "La comunicación de tu fe sea eficaz en el conocimiento de todo el bien." },
+      { book: "Hebreos 11:1", verse: "Es, pues, la fe la certeza de lo que se espera." },
+      { book: "Santiago 1:12", verse: "Bienaventurado el varón que soporta la tentación; recibirá la corona." },
+      { book: "1 Pedro 5:7", verse: "Echando toda vuestra ansiedad sobre él, porque él tiene cuidado de vosotros." },
+      { book: "2 Pedro 3:9", verse: "El Señor es paciente para con nosotros, no queriendo que ninguno perezca." },
+      { book: "1 Juan 4:8", verse: "Dios es amor." },
+      { book: "2 Juan 1:3", verse: "Sea con vosotros gracia, misericordia y paz." },
+      { book: "3 Juan 1:2", verse: "Amado, yo deseo que tú seas prosperado en todas las cosas." },
+      { book: "Judas 1:24", verse: "A aquel que es poderoso para guardaros sin caída." },
+      { book: "Apocalipsis 21:4", verse: "Enjugará Dios toda lágrima de los ojos de ellos." }
+    ];
+
+    // =========================================================================
+    // CANVAS & GAME STATE
+    // =========================================================================
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    let gameState = "START"; // "START", "PLAYING", "WIN", "GAMEOVER"
+    let frameCount = 0;
+    let score = 0;
+    let currentBannerVerse = { book: "Juan 3:16", verse: "GOD LOVES YOU — Click a Book of the Bible or press SPACE!" };
+    let bannerTimer = 0;
+
+    // Player (little believer with growing snake-like trail of golden light orbs)
+    const player = {
+      x: W / 2,
+      y: H * 0.42,
+      vx: 0,
+      vy: 0,
+      radius: 15,
+      targetX: W / 2,
+      targetY: H * 0.35,
+      trail: [],
+      verseCooldown: 0,
+      shieldPulse: 0
+    };
+
+    // Moving Fire Pit at the bottom
+    const firePit = {
+      x: W / 2 - 190,
+      y: H - 54,
+      width: 380,
+      height: 54,
+      dir: 1
+    };
+
+    // Floating Books, Particles, Clouds
+    let floatingBooks = [];
+    let particles = [];
+    let clouds = [
+      { x: 110, y: 68, scale: 1.05, speed: 0.22 },
+      { x: 350, y: 48, scale: 1.25, speed: 0.16 },
+      { x: 620, y: 74, scale: 0.95, speed: 0.25 },
+      { x: 760, y: 42, scale: 0.85, speed: 0.18 }
+    ];
+
+    // =========================================================================
+    // BUILT-IN WEB AUDIO WORSHIP SYNTHESIZER (ZERO EXTERNAL BLOCKING)
+    // =========================================================================
+    let audioCtx = null;
+    let musicEnabled = true;
+    let musicTimerId = null;
+    let musicStep = 0;
+
+    const musicToggleBtn = document.getElementById("musicToggleBtn");
+    musicToggleBtn.addEventListener("click", () => {
+      musicEnabled = !musicEnabled;
+      musicToggleBtn.textContent = musicEnabled ? "🎵 Worship Music: ON" : "🔇 Worship Music: OFF";
+      if (musicEnabled) {
+        initAudio();
+        startWorshipLoop();
+      } else {
+        stopWorshipLoop();
+      }
+    });
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+      if (!audioCtx || !musicEnabled) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+
+    function playBookCollectSound() {
+      initAudio();
+      playTone(523.25, 0.35, "triangle", 0.11, 0);     // C5
+      playTone(659.25, 0.35, "triangle", 0.11, 0.07);  // E5
+      playTone(783.99, 0.55, "sine", 0.13, 0.14);      // G5
+    }
+
+    function playVerseEscapeSound() {
+      initAudio();
+      playTone(440.00, 0.3, "sine", 0.12, 0);
+      playTone(587.33, 0.35, "triangle", 0.13, 0.06);
+      playTone(880.00, 0.65, "sine", 0.14, 0.12);
+    }
+
+    // Gentle reverent worship progression (D minor -> Bb major -> F major -> C major)
+    const WORSHIP_CHORDS = [
+      [146.83, 220.00, 293.66, 349.23], // Dm
+      [116.54, 233.08, 293.66, 349.23], // Bb
+      [174.61, 220.00, 261.63, 349.23], // F
+      [130.81, 196.00, 261.63, 329.63]  // C
+    ];
+    const WORSHIP_MELODY = [
+      440.00, 493.88, 523.25, 587.33,
+      523.25, 440.00, 392.00, 349.23,
+      392.00, 440.00, 523.25, 440.00,
+      392.00, 349.23, 329.63, 293.66
+    ];
+
+    function startWorshipLoop() {
+      if (musicTimerId || !musicEnabled) return;
+      const stepMs = (60 / MUSIC_TEMPO_BPM) * 1000;
+      musicTimerId = setInterval(() => {
+        if (!musicEnabled || !audioCtx) return;
+        const chord = WORSHIP_CHORDS[Math.floor(musicStep / 4) % WORSHIP_CHORDS.length];
+        if (musicStep % 4 === 0) {
+          chord.forEach((f) => playTone(f, (stepMs / 1000) * 3.8, "sine", 0.032));
+        }
+        const melNote = WORSHIP_MELODY[musicStep % WORSHIP_MELODY.length];
+        playTone(melNote, (stepMs / 1000) * 1.4, "triangle", 0.048);
+        musicStep++;
+      }, stepMs);
+    }
+
+    function stopWorshipLoop() {
+      if (musicTimerId) {
+        clearInterval(musicTimerId);
+        musicTimerId = null;
+      }
+    }
+
+    // =========================================================================
+    // SPAWNERS & GAMEPLAY HELPERS
+    // =========================================================================
+    function spawnBook() {
+      if (floatingBooks.length >= MAX_BOOKS_ON_SCREEN) return;
+      const entry = BIBLE_BOOKS[Math.floor(Math.random() * BIBLE_BOOKS.length)];
+      const margin = 75;
+      floatingBooks.push({
+        x: margin + Math.random() * (W - margin * 2),
+        y: 115 + Math.random() * (H - 255),
+        w: 62,
+        h: 44,
+        bobOffset: Math.random() * Math.PI * 2,
+        book: entry.book,
+        verse: entry.verse,
+        selected: false
+      });
+    }
+
+    function createBurst(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 1.5 + Math.random() * 3.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          life: 1,
+          decay: 0.02 + Math.random() * 0.02,
+          size: 3 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    function resetGame() {
+      score = 0;
+      frameCount = 0;
+      player.x = W / 2;
+      player.y = H * 0.4;
+      player.vx = 0;
+      player.vy = -2;
+      player.trail = [];
+      player.verseCooldown = 0;
+      player.shieldPulse = 0;
+      floatingBooks = [];
+      particles = [];
+      firePit.x = W / 2 - firePit.width / 2;
+      firePit.dir = 1;
+      for (let i = 0; i < 4; i++) spawnBook();
+      currentBannerVerse = {
+        book: "Salmos 23:1",
+        verse: "Click a Book of the Bible or press SPACE to move toward Heaven!"
+      };
+      bannerTimer = 260;
+      gameState = "PLAYING";
+      initAudio();
+      if (musicEnabled) startWorshipLoop();
+    }
+
+    function triggerVerseEscape() {
+      if (gameState !== "PLAYING" || player.verseCooldown > 0) return;
+      player.vy = VERSE_BOOST_POWER;
+      player.verseCooldown = VERSE_COOLDOWN_MAX;
+      player.shieldPulse = 1.0;
+      const randomVerse = BIBLE_BOOKS[Math.floor(Math.random() * BIBLE_BOOKS.length)];
+      currentBannerVerse = randomVerse;
+      bannerTimer = 220;
+      createBurst(player.x, player.y, "#fde047", 24);
+      playVerseEscapeSound();
+    }
+
+    function propelTowardBook(bookObj) {
+      if (!bookObj) return;
+      floatingBooks.forEach((b) => (b.selected = false));
+      bookObj.selected = true;
+      player.targetX = bookObj.x;
+      player.targetY = bookObj.y;
+
+      const dx = bookObj.x - player.x;
+      const dist = Math.max(1, Math.abs(dx));
+      player.vx = (dx / dist) * PLAYER_MOVE_SPEED;
+      player.vy = JUMP_ASCEND_FORCE;
+      createBurst(player.x, player.y + 10, "#fbbf24", 8);
+    }
+
+    // =========================================================================
+    // INPUT LISTENERS (MOUSE CLICK ON BIBLE BOOK, SPACE BAR, KEY "4")
+    // =========================================================================
+    canvas.addEventListener("pointerdown", (e) => {
+      initAudio();
+      if (musicEnabled) startWorshipLoop();
+
+      if (gameState !== "PLAYING") {
+        resetGame();
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const scaleY = H / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      // Check if player clicked on a floating Book of the Bible
+      let clickedBook = null;
+      let bestDist = Infinity;
+      for (const b of floatingBooks) {
+        const d = Math.hypot(clickX - b.x, clickY - b.y);
+        if (d < 58 && d < bestDist) {
+          bestDist = d;
+          clickedBook = b;
+        }
+      }
+
+      if (clickedBook) {
+        propelTowardBook(clickedBook);
+      } else {
+        // Clicking anywhere else steers toward nearest Bible book and lifts
+        let nearest = floatingBooks[0];
+        let minD = Infinity;
+        for (const b of floatingBooks) {
+          const d = Math.hypot(player.x - b.x, player.y - b.y);
+          if (d < minD) {
+            minD = d;
+            nearest = b;
+          }
+        }
+        if (nearest) {
+          propelTowardBook(nearest);
+        } else {
+          player.vy = JUMP_ASCEND_FORCE;
+        }
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        initAudio();
+        if (musicEnabled) startWorshipLoop();
+
+        if (gameState !== "PLAYING") {
+          resetGame();
+          return;
+        }
+
+        // SPACE steers toward the nearest Book of the Bible and lifts the player
+        let nearest = floatingBooks[0];
+        let minD = Infinity;
+        for (const b of floatingBooks) {
+          const d = Math.hypot(player.x - b.x, player.y - b.y);
+          if (d < minD) {
+            minD = d;
+            nearest = b;
+          }
+        }
+        if (nearest) {
+          propelTowardBook(nearest);
+        } else {
+          player.vy = JUMP_ASCEND_FORCE;
+        }
+      } else if (e.key === "4") {
+        triggerVerseEscape();
+      }
+    });
+
+    // =========================================================================
+    // UPDATE LOOP
+    // =========================================================================
+    function update() {
+      frameCount++;
+
+      // Drift heavenly clouds
+      clouds.forEach((c) => {
+        c.x += c.speed;
+        if (c.x - 90 > W) c.x = -90;
+      });
+
+      // Ambient fire embers rising from the moving fire pit
+      if (frameCount % 3 === 0) {
+        particles.push({
+          x: firePit.x + Math.random() * firePit.width,
+          y: firePit.y + 8,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -1.4 - Math.random() * 2.2,
+          life: 1,
+          decay: 0.018,
+          size: 2.5 + Math.random() * 3,
+          color: Math.random() > 0.4 ? "#f97316" : "#fde047"
+        });
+      }
+
+      // Update particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (gameState !== "PLAYING") return;
+
+      if (bannerTimer > 0) bannerTimer--;
+      if (player.verseCooldown > 0) player.verseCooldown--;
+      if (player.shieldPulse > 0) player.shieldPulse = Math.max(0, player.shieldPulse - 0.025);
+
+      // Spawn Bible books periodically
+      if (frameCount % BOOK_SPAWN_RATE === 0) {
+        spawnBook();
+      }
+
+      // Move Fire Pit back and forth at the bottom
+      firePit.x += FIRE_PIT_SPEED * firePit.dir;
+      if (firePit.x <= 18) {
+        firePit.x = 18;
+        firePit.dir = 1;
+      } else if (firePit.x + firePit.width >= W - 18) {
+        firePit.x = W - 18 - firePit.width;
+        firePit.dir = -1;
+      }
+
+      // Physics for the player
+      player.vy += GRAVITY_PULL;
+      player.x += player.vx;
+      player.y += player.vy;
+      player.vx *= 0.965; // gentle air friction
+
+      // Keep within horizontal walls
+      if (player.x < player.radius + 14) {
+        player.x = player.radius + 14;
+        player.vx *= -0.5;
+      } else if (player.x > W - player.radius - 14) {
+        player.x = W - player.radius - 14;
+        player.vx *= -0.5;
+      }
+
+      // Heavenly ceiling bounce
+      if (player.y < 82) {
+        player.y = 82;
+        player.vy = Math.max(0, player.vy * 0.3);
+      }
+
+      // Snake-like golden light trail
+      player.trail.unshift({ x: player.x, y: player.y });
+      const maxTrailLen = 6 + score * 4;
+      if (player.trail.length > maxTrailLen) {
+        player.trail.length = maxTrailLen;
+      }
+
+      // Check collision with floating Books of the Bible
+      for (let i = floatingBooks.length - 1; i >= 0; i--) {
+        const b = floatingBooks[i];
+        const dist = Math.hypot(player.x - b.x, player.y - b.y);
+        if (dist < player.radius + 28) {
+          score++;
+          currentBannerVerse = { book: b.book, verse: b.verse };
+          bannerTimer = 260;
+          createBurst(b.x, b.y, "#fde047", 22);
+          playBookCollectSound();
+          floatingBooks.splice(i, 1);
+          spawnBook();
+
+          if (score >= WIN_SCORE_TARGET) {
+            gameState = "WIN";
+            createBurst(player.x, player.y, "#fffbeb", 45);
+            return;
+          }
+        }
+      }
+
+      // Check if player fell into the moving Fire Pit or bottom floor
+      const inPitX = player.x > firePit.x + 8 && player.x < firePit.x + firePit.width - 8;
+      const inPitY = player.y + player.radius >= firePit.y + 10;
+      if ((inPitX && inPitY) || player.y + player.radius >= H - 6) {
+        createBurst(player.x, player.y, "#ef4444", 35);
+        gameState = "GAMEOVER";
+      }
+    }
+
+    // =========================================================================
+    // DRAW HELPERS (PURE CANVAS SHAPES — FIRE & HEAVEN CHURCH AESTHETIC)
+    // =========================================================================
+    function drawBackground() {
+      // Rich gradient transitioning from warm golden Heaven at top to deep crimson Fire below
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0.00, "#fef3c7"); // Radiant Heaven Gold
+      bgGrad.addColorStop(0.22, "#fde68a"); // Warm Morning Light
+      bgGrad.addColorStop(0.48, "#ea580c"); // Sacred Ember Orange
+      bgGrad.addColorStop(0.78, "#991b1b"); // Deep Crimson
+      bgGrad.addColorStop(1.00, "#2b0502"); // Furnace Floor
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Heavenly Sunbeams radiating from top center
+      ctx.save();
+      ctx.translate(W / 2, 18);
+      for (let i = -5; i <= 5; i++) {
+        const angle = i * 0.16 + Math.sin(frameCount * 0.008) * 0.02;
+        ctx.save();
+        ctx.rotate(angle);
+        const rayGrad = ctx.createLinearGradient(0, 0, 0, 340);
+        rayGrad.addColorStop(0, "rgba(255, 251, 235, 0.42)");
+        rayGrad.addColorStop(1, "rgba(255, 251, 235, 0)");
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(14, 0);
+        ctx.lineTo(58, 340);
+        ctx.lineTo(-58, 340);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Glowing Golden Cross in Heaven's Crown
+      ctx.save();
+      ctx.shadowColor = "#f59e0b";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "rgba(255, 251, 235, 0.88)";
+      ctx.fillRect(W / 2 - 5, 16, 10, 56);
+      ctx.fillRect(W / 2 - 20, 30, 40, 10);
+      ctx.restore();
+
+      // Gold-rimmed Heavenly Clouds
+      clouds.forEach((c) => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+        ctx.fillStyle = "rgba(255, 251, 235, 0.9)";
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.arc(-28, 6, 20, 0, Math.PI * 2);
+        ctx.arc(0, -4, 27, 0, Math.PI * 2);
+        ctx.arc(30, 6, 21, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawFirePit() {
+      // Glowing molten pit base
+      const pitGrad = ctx.createLinearGradient(firePit.x, firePit.y, firePit.x, H);
+      pitGrad.addColorStop(0, "#f97316");
+      pitGrad.addColorStop(0.45, "#dc2626");
+      pitGrad.addColorStop(1, "#450a0a");
+
+      ctx.save();
+      ctx.shadowColor = "#f97316";
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = pitGrad;
+      ctx.beginPath();
+      ctx.roundRect(firePit.x, firePit.y + 12, firePit.width, firePit.height - 12, 12);
+      ctx.fill();
+
+      // Animated dancing flames across the moving fire pit
+      const flameCount = 15;
+      const step = firePit.width / flameCount;
+      for (let i = 0; i < flameCount; i++) {
+        const fx = firePit.x + i * step + step * 0.5;
+        const wave = Math.sin(frameCount * 0.16 + i * 1.1) * 11;
+        const fh = 26 + wave;
+
+        // Outer crimson-orange flame
+        ctx.fillStyle = "#ea580c";
+        ctx.beginPath();
+        ctx.moveTo(fx - step * 0.65, firePit.y + 16);
+        ctx.quadraticCurveTo(fx - 4, firePit.y - fh, fx, firePit.y - fh - 6);
+        ctx.quadraticCurveTo(fx + 4, firePit.y - fh, fx + step * 0.65, firePit.y + 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner golden flame core
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.moveTo(fx - step * 0.32, firePit.y + 16);
+        ctx.quadraticCurveTo(fx, firePit.y - fh * 0.55, fx + step * 0.32, firePit.y + 16);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawBibleBooks() {
+      floatingBooks.forEach((b) => {
+        const bobY = b.y + Math.sin(frameCount * 0.06 + b.bobOffset) * 5;
+        ctx.save();
+        ctx.translate(b.x, bobY);
+
+        // Radiant halo around each Bible book
+        ctx.shadowColor = b.selected ? "#fffbeb" : "#fbbf24";
+        ctx.shadowBlur = b.selected ? 24 : 14;
+
+        // Book cover (deep burgundy/gold church Bible)
+        ctx.fillStyle = "#7f1d1d";
+        ctx.strokeStyle = "#fcd34d";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(-24, -17, 48, 34, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Open cream parchment pages
+        ctx.fillStyle = "#fffbeb";
+        ctx.beginPath();
+        ctx.roundRect(-20, -13, 19, 26, 2);
+        ctx.roundRect(1, -13, 19, 26, 2);
+        ctx.fill();
+
+        // Gold cross emblem on the center spine
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(-1.5, -10, 3, 20);
+        ctx.fillRect(-6, -4, 12, 3);
+
+        // Book label tag underneath
+        ctx.shadowBlur = 0;
+        ctx.font = "bold 11px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fffbeb";
+        ctx.strokeStyle = "rgba(69, 10, 10, 0.9)";
+        ctx.lineWidth = 3;
+        ctx.strokeText(b.book, 0, 30);
+        ctx.fillText(b.book, 0, 30);
+
+        ctx.restore();
+      });
+    }
+
+    function drawPlayer() {
+      // Snake-like trail of golden light orbs representing collected Word
+      for (let i = player.trail.length - 1; i >= 0; i--) {
+        const t = player.trail[i];
+        const ratio = 1 - i / Math.max(1, player.trail.length);
+        ctx.save();
+        ctx.fillStyle = `rgba(253, 224, 71, ${ratio * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, player.radius * ratio * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      // Verse Escape shockwave ring
+      if (player.shieldPulse > 0) {
+        ctx.strokeStyle = `rgba(254, 240, 138, ${player.shieldPulse})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius + (1 - player.shieldPulse) * 42, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Golden halo above the little believer
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, -19, 10, 3.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // White & gold robe body
+      ctx.fillStyle = "#fffbeb";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(12, 14);
+      ctx.lineTo(-12, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(0, -8, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawHUD() {
+      // Top-left Score & Target pill
+      ctx.save();
+      ctx.fillStyle = "rgba(69, 10, 10, 0.82)";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(14, 14, 215, 42, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 14px Georgia, serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`📖 Books Saved: ${score} / ${WIN_SCORE_TARGET}`, 26, 40);
+
+      // Top-right Verse Escape [Key 4] readiness pill
+      ctx.beginPath();
+      ctx.roundRect(W - 229, 14, 215, 42, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      const ready = player.verseCooldown === 0;
+      ctx.fillStyle = ready ? "#fde047" : "#fdba74";
+      ctx.textAlign = "right";
+      ctx.fillText(
+        ready ? "✨ [4] Verse Escape: READY" : `⏳ [4] Recharging...`,
+        W - 26,
+        40
+      );
+
+      // Active Scripture Banner
+      if (bannerTimer > 0 && gameState === "PLAYING") {
+        ctx.fillStyle = "rgba(43, 5, 2, 0.84)";
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.75)";
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - 270, 74, 540, 34, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fffbeb";
+        ctx.font = "italic 13px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          `“${currentBannerVerse.verse}” — ${currentBannerVerse.book}`,
+          W / 2,
+          95
+        );
+      }
+      ctx.restore();
+    }
+
+    function drawOverlayScreens() {
+      if (gameState === "PLAYING") return;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(24, 3, 1, 0.78)";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "rgba(69, 10, 10, 0.94)";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 275, H / 2 - 155, 550, 310, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = "bold 14px Georgia, serif";
+      ctx.fillText("✦ GOD LOVES YOU ✦", W / 2, H / 2 - 115);
+
+      if (gameState === "START") {
+        ctx.fillStyle = "#fffbeb";
+        ctx.font = "bold 32px Georgia, serif";
+        ctx.fillText("LIBRATE DEL INFIERNO", W / 2, H / 2 - 72);
+
+        ctx.fillStyle = "#fed7aa";
+        ctx.font = "15px Georgia, serif";
+        ctx.fillText("Click any floating Book of the Bible or press SPACE to ascend.", W / 2, H / 2 - 26);
+        ctx.fillText("Press [4] for a Verse Escape boost away from the moving fire pit.", W / 2, H / 2 + 2);
+        ctx.fillText(`Collect ${WIN_SCORE_TARGET} Books of the Bible to reach Heaven!`, W / 2, H / 2 + 30);
+      } else if (gameState === "WIN") {
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 32px Georgia, serif";
+        ctx.fillText("¡VICTORIA EN CRISTO!", W / 2, H / 2 - 72);
+
+        ctx.fillStyle = "#fffbeb";
+        ctx.font = "16px Georgia, serif";
+        ctx.fillText(`You gathered all ${WIN_SCORE_TARGET} Books of the Bible and ascended to Heaven!`, W / 2, H / 2 - 22);
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "italic 14px Georgia, serif";
+        ctx.fillText("“Bienaventurado el que persevera; recibirá la corona de vida.” — Santiago 1:12", W / 2, H / 2 + 14);
+      } else if (gameState === "GAMEOVER") {
+        ctx.fillStyle = "#fb923c";
+        ctx.font = "bold 30px Georgia, serif";
+        ctx.fillText("¡NO TE RINDAS, LEVÁNTATE!", W / 2, H / 2 - 72);
+
+        ctx.fillStyle = "#fffbeb";
+        ctx.font = "16px Georgia, serif";
+        ctx.fillText(`Books Collected: ${score} / ${WIN_SCORE_TARGET}`, W / 2, H / 2 - 24);
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "italic 14px Georgia, serif";
+        ctx.fillText("“Siete veces cae el justo, y vuelve a levantarse.” — Proverbios 24:16", W / 2, H / 2 + 12);
+      }
+
+      // Action button prompt
+      ctx.fillStyle = "#d97706";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 135, H / 2 + 68, 270, 46, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fffbeb";
+      ctx.font = "bold 16px Georgia, serif";
+      ctx.fillText(
+        gameState === "START" ? "▶ PLAY / PRESS SPACE" : "↻ PLAY AGAIN / SPACE",
+        W / 2,
+        H / 2 + 96
+      );
+
+      ctx.restore();
+    }
+
+    function render() {
+      drawBackground();
+      drawBibleBooks();
+
+      // Render particles
+      particles.forEach((p) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      drawFirePit();
+      drawPlayer();
+      drawHUD();
+      drawOverlayScreens();
+    }
+
+    function gameLoop() {
+      update();
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Start the render loop immediately
+    gameLoop();
+  </script>
+</body>
+</html>
