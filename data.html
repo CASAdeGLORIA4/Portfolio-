@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://tbaria.com/projects/persist.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOUR ORGANIZER</title>
+    <style>
+        /* ==========================================================================
+           CSS Variables & Warm Earthy Palette
+           ========================================================================== */
+        :root {
+            /* Surface & Background Colors */
+            --bg-desk: #f4efe6;
+            --bg-grid-line: rgba(138, 110, 82, 0.11);
+            --bg-surface: #fbf8f3;
+            --bg-input: #fffdf9;
+            
+            /* Earthy Tones */
+            --earth-espresso: #3b2f26;
+            --earth-bark: #5c493b;
+            --earth-clay: #c86d51;
+            --earth-clay-hover: #b55c40;
+            --earth-amber: #d99b52;
+            --earth-sage: #7a8f74;
+            --earth-sand: #e6dccb;
+            --earth-border: #d8cbb8;
+
+            /* Glowing Panel Defaults */
+            --glow-amber: rgba(232, 168, 76, 0.45);
+            --glow-terracotta: rgba(208, 112, 82, 0.42);
+            --glow-sage: rgba(130, 158, 122, 0.42);
+            --glow-sand: rgba(214, 185, 138, 0.45);
+
+            /* Typography - Clean, Modern Typewriter */
+            --font-typewriter: 'Courier New', Courier, 'Lucida Console', monospace;
+            --font-clean: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* ==========================================================================
+           Reset & Base Layout
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-desk);
+            /* Well-organized architectural desk grid background */
+            background-image: 
+                linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px),
+                radial-gradient(circle at 50% 0%, rgba(255, 250, 240, 0.8), transparent 70%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
+            color: var(--earth-espresso);
+            font-family: var(--font-typewriter);
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           Header & Welcome Banner
+           ========================================================================== */
+        header {
+            background-color: var(--bg-surface);
+            border-bottom: 2px solid var(--earth-border);
+            padding: 1.75rem 1.5rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(59, 47, 38, 0.05);
+            position: relative;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--earth-sand);
+            color: var(--earth-bark);
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+            border: 1px solid rgba(92, 73, 59, 0.15);
+        }
+
+        .brand-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--earth-clay);
+            box-shadow: 0 0 8px var(--earth-clay);
+        }
+
+        h1 {
+            font-size: clamp(1.85rem, 4vw, 2.75rem);
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--earth-espresso);
+            margin-bottom: 0.65rem;
+            text-transform: uppercase;
+        }
+
+        .welcome-message {
+            max-width: 780px;
+            margin: 0 auto;
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            color: var(--earth-bark);
+            letter-spacing: 0.06em;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            background: rgba(230, 220, 203, 0.35);
+            border-radius: 10px;
+            border: 1px dashed var(--earth-border);
+        }
+
+        /* Account Bar (Sign Up / Log In / Log Out) */
+        .auth-bar {
+            margin-top: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .auth-btn {
+            background-color: var(--bg-input);
+            border: 1.5px solid var(--earth-border);
+            color: var(--earth-espresso);
+            font-family: var(--font-typewriter);
+            font-size: 0.8rem;
+            font-weight: bold;
+            letter-spacing: 0.06em;
+            padding: 0.4rem 0.95rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .auth-btn:hover {
+            background-color: var(--earth-sand);
+            border-color: var(--earth-bark);
+        }
+
+        .auth-btn.primary {
+            background-color: var(--earth-clay);
+            border-color: var(--earth-clay);
+            color: #fffdf9;
+        }
+
+        .auth-btn.primary:hover {
+            background-color: var(--earth-clay-hover);
+            border-color: var(--earth-clay-hover);
+        }
+
+        .auth-user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background-color: var(--earth-sand);
+            color: var(--earth-espresso);
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 0.38rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid rgba(92, 73, 59, 0.2);
+        }
+
+        .auth-user-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--earth-sage);
+            box-shadow: 0 0 6px var(--earth-sage);
+        }
+
+        /* Auth Modal */
+        .auth-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(59, 47, 38, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .auth-modal-backdrop.open {
+            display: flex;
+        }
+
+        .auth-modal {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--bg-surface);
+            border: 2px solid var(--earth-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 18px 40px rgba(59, 47, 38, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+
+        .auth-modal-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--earth-espresso);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .auth-close-btn {
+            background: transparent;
+            border: none;
+            font-family: var(--font-typewriter);
+            font-size: 1.35rem;
+            color: var(--earth-bark);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .auth-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .auth-field label {
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: var(--earth-bark);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .auth-field input {
+            background-color: var(--bg-input);
+            border: 1.5px solid var(--earth-border);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
+            font-family: var(--font-typewriter);
+            font-size: 0.95rem;
+            color: var(--earth-espresso);
+        }
+
+        .auth-field input:focus {
+            outline: none;
+            border-color: var(--earth-clay);
+            box-shadow: 0 0 0 3px rgba(200, 109, 81, 0.14);
+        }
+
+        .auth-error {
+            min-height: 1.1rem;
+            font-size: 0.78rem;
+            color: var(--earth-clay);
+            font-weight: bold;
+        }
+
+        .auth-submit-btn {
+            background-color: var(--earth-clay);
+            color: #fffdf9;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-family: var(--font-typewriter);
+            font-size: 0.95rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .auth-submit-btn:hover {
+            background-color: var(--earth-clay-hover);
+        }
+
+        /* ==========================================================================
+           Main Workspace & Input Console
+           ========================================================================== */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.25rem;
+        }
+
+        .composer-section {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--earth-border);
+            border-radius: 16px;
+            padding: 1.35rem;
+            box-shadow: 
+                0 10px 30px rgba(59, 47, 38, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .composer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .composer-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .category-select {
+            background-color: var(--bg-input);
+            border: 1px solid var(--earth-border);
+            border-radius: 8px;
+            padding: 0.3rem 0.65rem;
+            font-family: var(--font-typewriter);
+            font-size: 0.78rem;
+            color: var(--earth-espresso);
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .category-select:focus {
+            outline: none;
+            border-color: var(--earth-clay);
+            box-shadow: 0 0 0 3px rgba(200, 109, 81, 0.14);
+        }
+
+        .composer-label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            color: var(--earth-bark);
+            text-transform: uppercase;
+        }
+
+        /* Earthy Glow Theme Selector */
+        .glow-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .glow-selector-label {
+            font-size: 0.75rem;
+            color: var(--earth-bark);
+            opacity: 0.85;
+        }
+
+        .swatch-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .swatch-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .swatch-btn.active {
+            border-color: var(--earth-espresso);
+            transform: scale(1.15);
+        }
+
+        .swatch-amber {
+            background-color: #f3c677;
+            box-shadow: 0 0 8px var(--glow-amber);
+        }
+
+        .swatch-terracotta {
+            background-color: #e49378;
+            box-shadow: 0 0 8px var(--glow-terracotta);
+        }
+
+        .swatch-sage {
+            background-color: #a4be9d;
+            box-shadow: 0 0 8px var(--glow-sage);
+        }
+
+        .swatch-sand {
+            background-color: #e7d3b0;
+            box-shadow: 0 0 8px var(--glow-sand);
+        }
+
+        /* Input Row */
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+            align-items: stretch;
+        }
+
+        .note-input {
+            flex: 1;
+            min-width: 0;
+            background-color: var(--bg-input);
+            border: 1.5px solid var(--earth-border);
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            font-family: var(--font-typewriter);
+            font-size: 1rem;
+            color: var(--earth-espresso);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .note-input::placeholder {
+            color: #9b8977;
+            font-style: italic;
+        }
+
+        .note-input:focus {
+            outline: none;
+            border-color: var(--earth-clay);
+            box-shadow: 0 0 0 4px rgba(200, 109, 81, 0.14);
+        }
+
+        .add-btn {
+            background-color: var(--earth-clay);
+            color: #fffdf9;
+            border: none;
+            border-radius: 12px;
+            padding: 0 1.65rem;
+            font-family: var(--font-typewriter);
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            box-shadow: 0 4px 14px rgba(200, 109, 81, 0.32);
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            min-height: 48px;
+        }
+
+        .add-btn:hover {
+            background-color: var(--earth-clay-hover);
+            box-shadow: 0 6px 18px rgba(200, 109, 81, 0.42);
+            transform: translateY(-1px);
+        }
+
+        .add-btn:active {
+            transform: translateY(1px);
+        }
+
+        .feedback-bar {
+            min-height: 1.4rem;
+            margin-top: 0.55rem;
+            font-size: 0.8rem;
+            color: var(--earth-clay);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .encouragement-banner {
+            display: none;
+            margin-top: 0.85rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(255, 248, 232, 0.95), rgba(242, 233, 218, 0.92));
+            border: 1px solid rgba(217, 155, 82, 0.55);
+            box-shadow: 0 4px 14px rgba(217, 155, 82, 0.22), inset 0 0 10px rgba(255, 244, 218, 0.8);
+            color: var(--earth-espresso);
+            font-size: 0.84rem;
+            font-weight: 600;
+            line-height: 1.45;
+            align-items: center;
+            gap: 0.55rem;
+            animation: bannerGlowIn 0.3s ease forwards;
+        }
+
+        .encouragement-banner.visible {
+            display: flex;
+        }
+
+        .encouragement-star {
+            color: var(--earth-clay);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        @keyframes bannerGlowIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .session-notice {
+            color: #8c7a69;
+            font-size: 0.75rem;
+            margin-left: auto;
+        }
+
+        .session-notice {
+            color: #8c7a69;
+            font-size: 0.75rem;
+        }
+
+        /* ==========================================================================
+           Notes Line / Track Area ("In a line")
+           ========================================================================== */
+        .board-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.25rem;
+            border-bottom: 1.5px solid var(--earth-border);
+            padding-bottom: 0.65rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .category-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 0.15rem 0.25rem;
+        }
+
+        .filter-pill {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--earth-border);
+            color: var(--earth-bark);
+            font-family: var(--font-typewriter);
+            font-size: 0.76rem;
+            font-weight: bold;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+        }
+
+        .filter-pill:hover {
+            background-color: var(--earth-sand);
+            border-color: var(--earth-bark);
+        }
+
+        .filter-pill.active {
+            background-color: var(--earth-espresso);
+            border-color: var(--earth-espresso);
+            color: #fffdf9;
+            box-shadow: 0 3px 10px rgba(59, 47, 38, 0.2);
+        }
+
+        .filter-pill-count {
+            background: rgba(138, 110, 82, 0.16);
+            padding: 0.05rem 0.42rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+        }
+
+        .filter-pill.active .filter-pill-count {
+            background: rgba(255, 253, 249, 0.22);
+            color: #fffdf9;
+        }
+
+        .note-category-badge {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 0.68rem;
+            font-weight: bold;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            margin-bottom: 0.65rem;
+            background-color: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(92, 73, 59, 0.22);
+            color: var(--earth-espresso);
+        }
+
+        .board-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--earth-bark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .note-counter {
+            background-color: var(--earth-sand);
+            color: var(--earth-espresso);
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+        }
+
+        .clear-all-btn {
+            background: transparent;
+            border: 1px solid var(--earth-border);
+            color: var(--earth-bark);
+            font-family: var(--font-typewriter);
+            font-size: 0.78rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .clear-all-btn:hover {
+            background-color: rgba(200, 109, 81, 0.1);
+            border-color: var(--earth-clay);
+            color: var(--earth-clay);
+        }
+
+        .board-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .spreadsheet-btn {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--earth-border);
+            color: var(--earth-espresso);
+            font-family: var(--font-typewriter);
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.2s ease;
+        }
+
+        .spreadsheet-btn:hover {
+            background-color: var(--earth-sand);
+            border-color: var(--earth-bark);
+        }
+
+        .spreadsheet-btn.save-primary {
+            background-color: var(--earth-sage);
+            border-color: var(--earth-sage);
+            color: #fffdf9;
+        }
+
+        .spreadsheet-btn.save-primary:hover {
+            background-color: #687c62;
+            border-color: #687c62;
+        }
+
+        /* Horizontal Line Container for Sticky Notes */
+        .notes-line-track {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            gap: 1.35rem;
+            overflow-x: auto;
+            padding: 1.25rem 0.75rem 1.75rem;
+            min-height: 250px;
+            scroll-behavior: smooth;
+            /* Subtle rail guide behind the line of notes */
+            background: linear-gradient(
+                to bottom,
+                transparent calc(50% - 1px),
+                rgba(138, 110, 82, 0.14) calc(50% - 1px),
+                rgba(138, 110, 82, 0.14) calc(50% + 1px),
+                transparent calc(50% + 1px)
+            );
+        }
+
+        /* Custom Earthy Scrollbar for the Horizontal Line */
+        .notes-line-track::-webkit-scrollbar {
+            height: 10px;
+        }
+
+        .notes-line-track::-webkit-scrollbar-track {
+            background: rgba(216, 203, 184, 0.35);
+            border-radius: 999px;
+        }
+
+        .notes-line-track::-webkit-scrollbar-thumb {
+            background: #bfa98e;
+            border-radius: 999px;
+            border: 2px solid var(--bg-desk);
+        }
+
+        .notes-line-track::-webkit-scrollbar-thumb:hover {
+            background: var(--earth-bark);
+        }
+
+        /* Empty State */
+        .empty-state {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #8c7a69;
+            background-color: rgba(251, 248, 243, 0.65);
+            border: 1.5px dashed var(--earth-border);
+            border-radius: 16px;
+        }
+
+        .empty-state-icon {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            color: var(--earth-amber);
+        }
+
+        /* ==========================================================================
+           Glowing Panel Sticky Notes
+           ========================================================================== */
+        .glow-note {
+            flex: 0 0 270px;
+            width: 270px;
+            min-height: 210px;
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            backdrop-filter: blur(6px);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            animation: panelAppear 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        @keyframes panelAppear {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .glow-note:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Glowing Panel Color Variants */
+        .glow-note[data-theme="amber"] {
+            background: linear-gradient(145deg, rgba(255, 248, 232, 0.95), rgba(251, 235, 200, 0.92));
+            border: 1.5px solid rgba(226, 168, 75, 0.75);
+            box-shadow: 
+                0 8px 24px rgba(217, 155, 82, 0.32),
+                0 0 18px rgba(243, 198, 119, 0.48),
+                inset 0 0 16px rgba(255, 235, 190, 0.85);
+        }
+
+        .glow-note[data-theme="amber"]:hover {
+            box-shadow: 
+                0 12px 30px rgba(217, 155, 82, 0.44),
+                0 0 26px rgba(243, 198, 119, 0.68),
+                inset 0 0 20px rgba(255, 240, 205, 0.95);
+        }
+
+        .glow-note[data-theme="terracotta"] {
+            background: linear-gradient(145deg, rgba(255, 244, 240, 0.95), rgba(248, 224, 214, 0.92));
+            border: 1.5px solid rgba(208, 112, 82, 0.7);
+            box-shadow: 
+                0 8px 24px rgba(200, 109, 81, 0.28),
+                0 0 18px rgba(228, 147, 120, 0.45),
+                inset 0 0 16px rgba(255, 228, 218, 0.85);
+        }
+
+        .glow-note[data-theme="terracotta"]:hover {
+            box-shadow: 
+                0 12px 30px rgba(200, 109, 81, 0.4),
+                0 0 26px rgba(228, 147, 120, 0.65),
+                inset 0 0 20px rgba(255, 234, 226, 0.95);
+        }
+
+        .glow-note[data-theme="sage"] {
+            background: linear-gradient(145deg, rgba(245, 250, 243, 0.95), rgba(226, 238, 222, 0.92));
+            border: 1.5px solid rgba(122, 143, 116, 0.72);
+            box-shadow: 
+                0 8px 24px rgba(122, 143, 116, 0.28),
+                0 0 18px rgba(164, 190, 157, 0.46),
+                inset 0 0 16px rgba(232, 244, 228, 0.85);
+        }
+
+        .glow-note[data-theme="sage"]:hover {
+            box-shadow: 
+                0 12px 30px rgba(122, 143, 116, 0.4),
+                0 0 26px rgba(164, 190, 157, 0.66),
+                inset 0 0 20px rgba(238, 248, 235, 0.95);
+        }
+
+        .glow-note[data-theme="sand"] {
+            background: linear-gradient(145deg, rgba(253, 250, 244, 0.96), rgba(242, 233, 218, 0.93));
+            border: 1.5px solid rgba(186, 162, 126, 0.75);
+            box-shadow: 
+                0 8px 24px rgba(186, 162, 126, 0.3),
+                0 0 18px rgba(231, 211, 176, 0.5),
+                inset 0 0 16px rgba(250, 243, 230, 0.9);
+        }
+
+        .glow-note[data-theme="sand"]:hover {
+            box-shadow: 
+                0 12px 30px rgba(186, 162, 126, 0.42),
+                0 0 26px rgba(231, 211, 176, 0.7),
+                inset 0 0 20px rgba(253, 248, 238, 0.95);
+        }
+
+        /* Note Header & Glowing Indicator */
+        .note-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed rgba(92, 73, 59, 0.22);
+        }
+
+        .note-index {
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            color: var(--earth-bark);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .note-glow-pip {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+            box-shadow: 0 0 6px currentColor;
+        }
+
+        .glow-note[data-theme="amber"] .note-glow-pip { color: #d98a2b; }
+        .glow-note[data-theme="terracotta"] .note-glow-pip { color: #c86d51; }
+        .glow-note[data-theme="sage"] .note-glow-pip { color: #678260; }
+        .glow-note[data-theme="sand"] .note-glow-pip { color: #a88b5e; }
+
+        .delete-note-btn {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(92, 73, 59, 0.2);
+            color: var(--earth-bark);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            font-family: var(--font-typewriter);
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .delete-note-btn:hover {
+            background-color: var(--earth-clay);
+            color: #fff;
+            border-color: var(--earth-clay);
+        }
+
+        .note-top-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .copy-note-btn {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(92, 73, 59, 0.2);
+            color: var(--earth-bark);
+            height: 28px;
+            padding: 0 0.55rem;
+            border-radius: 8px;
+            font-family: var(--font-typewriter);
+            font-size: 0.72rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .copy-note-btn:hover {
+            background-color: var(--earth-sage);
+            color: #fff;
+            border-color: var(--earth-sage);
+        }
+
+        /* Note Body */
+        .note-body {
+            flex: 1;
+            font-size: 0.98rem;
+            color: var(--earth-espresso);
+            white-space: pre-wrap;
+            line-height: 1.55;
+            margin-bottom: 1rem;
+            user-select: text;
+        }
+
+        /* Note Footer Timestamp */
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: #7c6857;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(92, 73, 59, 0.12);
+        }
+
+        /* ==========================================================================
+           Footer
+           ========================================================================== */
+        footer {
+            text-align: center;
+            padding: 1.25rem;
+            font-size: 0.78rem;
+            color: #8c7a69;
+            border-top: 1px solid var(--earth-border);
+            background-color: rgba(251, 248, 243, 0.75);
+        }
+
+        /* ==========================================================================
+           Responsive Adjustments
+           ========================================================================== */
+        @media (max-width: 640px) {
+            header {
+                padding: 1.35rem 1rem;
+            }
+
+            main {
+                padding: 1.35rem 1rem 2rem;
+                gap: 1.5rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                width: 100%;
+                padding: 0.85rem;
+            }
+
+            .glow-note {
+                flex: 0 0 245px;
+                width: 245px;
+                min-height: 195px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section with App Name & Required Welcome Message -->
+    <header>
+        <div class="brand-badge">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>Daily Workspace</span>
+        </div>
+        <h1>YOUR ORGANIZER</h1>
+        <p class="welcome-message">
+            WELCOME TO YOUR ORGANIZER, WHERE WE KEEP YOUR NOTES FROM YOUR DAY TO DAY ORGANIZED
+        </p>
+
+        <!-- Account Buttons: Sign Up / Log In / Log Out -->
+        <div class="auth-bar" aria-label="Account controls">
+            <span id="authUserPill" class="auth-user-pill" style="display: none;">
+                <span class="auth-user-dot" aria-hidden="true"></span>
+                <span id="authUserLabel"></span>
+            </span>
+            <button type="button" id="openSignUpBtn" class="auth-btn primary">Sign Up</button>
+            <button type="button" id="openLogInBtn" class="auth-btn">Log In</button>
+            <button type="button" id="logOutBtn" class="auth-btn" style="display: none;">Log Out</button>
+        </div>
+    </header>
+
+    <!-- Sign Up / Log In Modal -->
+    <div id="authModalBackdrop" class="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="auth-modal">
+            <div class="auth-modal-title">
+                <span id="authModalTitle">Sign Up</span>
+                <button type="button" id="authCloseBtn" class="auth-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <div class="auth-field">
+                <label for="authUsernameInput">Username</label>
+                <input type="text" id="authUsernameInput" placeholder="e.g. alex" autocomplete="off" maxlength="30">
+            </div>
+            <div class="auth-field">
+                <label for="authPinInput">4-Digit PIN</label>
+                <input type="password" id="authPinInput" placeholder="e.g. 1234" inputmode="numeric" maxlength="4" autocomplete="off">
+            </div>
+            <div id="authErrorMsg" class="auth-error" role="alert"></div>
+            <button type="button" id="authSubmitBtn" class="auth-submit-btn">Continue</button>
+        </div>
+    </div>
+
+    <!-- Main Organizer Content -->
+    <main>
+        <!-- Note Composer Panel -->
+        <section class="composer-section" aria-label="Create a new note">
+            <div class="composer-header">
+                <label for="noteInput" class="composer-label">New Sticky Panel</label>
+                
+                <div class="composer-controls">
+                    <!-- Category Auto-Detect or Manual Override -->
+                    <select id="categorySelect" class="category-select" aria-label="Note Category">
+                        <option value="Auto">Category: Auto-Detect</option>
+                        <option value="Grocery">Grocery</option>
+                        <option value="Homework Assignment">Homework Assignment</option>
+                        <option value="Church Dates">Church Dates</option>
+                        <option value="Events">Events</option>
+                        <option value="Work & Errands">Work &amp; Errands</option>
+                        <option value="General">General</option>
+                    </select>
+
+                    <!-- Earthy Glow Tone Picker -->
+                    <div class="glow-selector" role="group" aria-label="Choose glowing panel color">
+                        <span class="glow-selector-label">Glow:</span>
+                        <button type="button" class="swatch-btn swatch-amber active" data-color="amber" title="Warm Amber Glow" aria-label="Warm Amber Glow"></button>
+                        <button type="button" class="swatch-btn swatch-terracotta" data-color="terracotta" title="Soft Terracotta Glow" aria-label="Soft Terracotta Glow"></button>
+                        <button type="button" class="swatch-btn swatch-sage" data-color="sage" title="Earthy Sage Glow" aria-label="Earthy Sage Glow"></button>
+                        <button type="button" class="swatch-btn swatch-sand" data-color="sand" title="Warm Sand Glow" aria-label="Warm Sand Glow"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="noteInput" 
+                    class="note-input" 
+                    placeholder="Type a task, reminder, or thought for today..." 
+                    maxlength="240"
+                    autocomplete="off"
+                >
+                <button type="button" id="addNoteBtn" class="add-btn">
+                    <span>+ Add</span>
+                </button>
+            </div>
+
+            <div class="feedback-bar">
+                <span id="statusMessage" role="status" aria-live="polite"></span>
+                <span class="session-notice">Press Enter to add &bull; Save to Spreadsheet anytime</span>
+            </div>
+
+            <!-- Encouraging message banner shown every time a sticky note is added -->
+            <div id="encouragementBanner" class="encouragement-banner" role="status" aria-live="polite">
+                <span class="encouragement-star" aria-hidden="true">&#10022;</span>
+                <span id="encouragementText"></span>
+            </div>
+        </section>
+
+        <!-- Horizontal Line Display for Notes -->
+        <section class="board-section" aria-label="Organized notes line">
+            <div class="board-header">
+                <div class="board-title">
+                    <span>Organized Line</span>
+                    <span id="noteCount" class="note-counter">0</span>
+                </div>
+                <div class="board-actions">
+                    <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display: none;">
+                    <button type="button" id="syncSheetBtn" class="spreadsheet-btn" title="Refresh notes from Published Google Sheet">
+                        &#8635; Sync Sheet
+                    </button>
+                    <button type="button" id="loadSpreadsheetBtn" class="spreadsheet-btn" title="Load notes from a saved CSV spreadsheet">
+                        &#8593; Load CSV
+                    </button>
+                    <button type="button" id="copyAllNotesBtn" class="spreadsheet-btn" style="display: none;" title="Copy all visible notes to clipboard">
+                        &#10697; Copy All
+                    </button>
+                    <button type="button" id="saveSpreadsheetBtn" class="spreadsheet-btn save-primary" style="display: none;" title="Download notes as a CSV spreadsheet">
+                        &#8595; Export CSV
+                    </button>
+                    <button type="button" id="clearAllBtn" class="clear-all-btn" style="display: none;">
+                        Clear Local View
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills so you can view All or a specific Category in line -->
+            <div id="categoryFilterBar" class="category-filter-bar" role="group" aria-label="Filter notes by category"></div>
+
+            <!-- Notes appear side-by-side in a clean line here -->
+            <div id="notesLineTrack" class="notes-line-track">
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">&#9672;</div>
+                    <p><strong>Your organizer line is clear and ready.</strong></p>
+                    <p>Type a note above and click <strong>Add</strong> to place a glowing panel in line.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        YOUR ORGANIZER &mdash; Clean, warm, and distraction-free daily organization for everyone.
+    </footer>
+
+    <script>
+        /**
+         * ==========================================================================
+         * GOOGLE FORM & PUBLISHED GOOGLE SHEET CONFIGURATION
+         * ==========================================================================
+         * Your Google Form 'formResponse' URL is already plugged in below!
+         * Next: paste your 4 entry.xxxxxx IDs and your Published Google Sheet CSV URL.
+         */
+        const GOOGLE_FORM_ACTION_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScDX7r7XsT2H2lZR-0t1K3rK0N7FMPSCfV1Z-N6Bc7EX6dh8g/formResponse';
+        const GOOGLE_SHEET_CSV_URL = '';   // e.g., 'https://docs.google.com/spreadsheets/d/e/YOUR_SHEET_ID/pub?output=csv'
+        const FORM_FIELDS = {
+            category: 'entry.813278807',   // Question 1: Category
+            noteText: 'entry.1571607577',  // Question 2: Note Text
+            glowTheme: 'entry.1229601211', // Question 3: Glow Theme
+            timeAdded: 'entry.1603901342'  // Question 4: Time Added
+        };
+
+        /**
+         * YOUR ORGANIZER - Persistent Google Form/Sheet + Local Backup Logic
+         */
+        (function () {
+            const LOCAL_STORAGE_KEY = 'your_organizer_notes_backup_v1';
+            const ACTIVE_USER_KEY = 'your_organizer_active_user_v1';
+
+            // Active user & notes state
+            let currentUser = null;
+            let authMode = 'signup'; // 'signup' or 'login'
+            let notes = [];
+            let selectedTheme = 'amber';
+            let activeCategoryFilter = 'All';
+            let noteSequence = 0;
+
+            const ENCOURAGING_MESSAGE = "Great job keeping track of your task, remember God is a God of order. Keep Track of your task";
+
+            // DOM Elements
+            const openSignUpBtn = document.getElementById('openSignUpBtn');
+            const openLogInBtn = document.getElementById('openLogInBtn');
+            const logOutBtn = document.getElementById('logOutBtn');
+            const authUserPill = document.getElementById('authUserPill');
+            const authUserLabel = document.getElementById('authUserLabel');
+            const authModalBackdrop = document.getElementById('authModalBackdrop');
+            const authModalTitle = document.getElementById('authModalTitle');
+            const authCloseBtn = document.getElementById('authCloseBtn');
+            const authUsernameInput = document.getElementById('authUsernameInput');
+            const authPinInput = document.getElementById('authPinInput');
+            const authErrorMsg = document.getElementById('authErrorMsg');
+            const authSubmitBtn = document.getElementById('authSubmitBtn');
+            const noteInput = document.getElementById('noteInput');
+            const categorySelect = document.getElementById('categorySelect');
+            const addNoteBtn = document.getElementById('addNoteBtn');
+            const categoryFilterBar = document.getElementById('categoryFilterBar');
+            const notesLineTrack = document.getElementById('notesLineTrack');
+            const emptyState = document.getElementById('emptyState');
+            const noteCount = document.getElementById('noteCount');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            const syncSheetBtn = document.getElementById('syncSheetBtn');
+            const copyAllNotesBtn = document.getElementById('copyAllNotesBtn');
+            const saveSpreadsheetBtn = document.getElementById('saveSpreadsheetBtn');
+            const loadSpreadsheetBtn = document.getElementById('loadSpreadsheetBtn');
+            const csvFileInput = document.getElementById('csvFileInput');
+            const statusMessage = document.getElementById('statusMessage');
+            const encouragementBanner = document.getElementById('encouragementBanner');
+            const encouragementText = document.getElementById('encouragementText');
+            const swatchButtons = document.querySelectorAll('.swatch-btn');
+            const VALID_THEMES = ['amber', 'terracotta', 'sage', 'sand'];
+
+            /**
+             * Returns separate localStorage keys for each user
+             */
+            function getUserPinKey(username) {
+                return 'your_organizer_user_pin_' + username.toLowerCase();
+            }
+
+            function getUserNotesKey(username) {
+                return 'your_organizer_user_notes_' + username.toLowerCase();
+            }
+
+            function getActiveNotesStorageKey() {
+                return currentUser ? getUserNotesKey(currentUser) : LOCAL_STORAGE_KEY;
+            }
+
+            /**
+             * Updates Sign Up / Log In / Log Out button visibility
+             */
+            function updateAuthUI() {
+                if (currentUser) {
+                    authUserLabel.textContent = currentUser;
+                    authUserPill.style.display = 'inline-flex';
+                    openSignUpBtn.style.display = 'none';
+                    openLogInBtn.style.display = 'none';
+                    logOutBtn.style.display = 'inline-block';
+                } else {
+                    authUserPill.style.display = 'none';
+                    openSignUpBtn.style.display = 'inline-block';
+                    openLogInBtn.style.display = 'inline-block';
+                    logOutBtn.style.display = 'none';
+                }
+            }
+
+            function openAuthModal(mode) {
+                authMode = mode;
+                authModalTitle.textContent = mode === 'signup' ? 'Sign Up' : 'Log In';
+                authSubmitBtn.textContent = mode === 'signup' ? 'Create Account' : 'Log In';
+                authUsernameInput.value = '';
+                authPinInput.value = '';
+                authErrorMsg.textContent = '';
+                authModalBackdrop.classList.add('open');
+                authUsernameInput.focus();
+            }
+
+            function closeAuthModal() {
+                authModalBackdrop.classList.remove('open');
+                authErrorMsg.textContent = '';
+            }
+
+            function handleAuthSubmit() {
+                const username = authUsernameInput.value.trim();
+                const pin = authPinInput.value.trim();
+
+                if (!username) {
+                    authErrorMsg.textContent = 'Please enter a username.';
+                    return;
+                }
+                if (!/^\d{4}$/.test(pin)) {
+                    authErrorMsg.textContent = 'Please enter a 4-digit PIN (numbers only).';
+                    return;
+                }
+
+                const pinKey = getUserPinKey(username);
+                const existingPin = localStorage.getItem(pinKey);
+
+                if (authMode === 'signup') {
+                    if (existingPin !== null) {
+                        authErrorMsg.textContent = 'That username already exists. Try Log In.';
+                        return;
+                    }
+                    localStorage.setItem(pinKey, pin);
+                    localStorage.setItem(getUserNotesKey(username), JSON.stringify([]));
+                    currentUser = username;
+                    localStorage.setItem(ACTIVE_USER_KEY, currentUser);
+                    notes = [];
+                    noteSequence = 0;
+                    activeCategoryFilter = 'All';
+                    updateAuthUI();
+                    renderNotesLine(false);
+                    closeAuthModal();
+                    showFeedback('Signed up and logged in as ' + currentUser + '!');
+                } else {
+                    if (existingPin === null) {
+                        authErrorMsg.textContent = 'Username not found. Try Sign Up first.';
+                        return;
+                    }
+                    if (existingPin !== pin) {
+                        authErrorMsg.textContent = 'Incorrect 4-digit PIN.';
+                        return;
+                    }
+                    currentUser = username;
+                    localStorage.setItem(ACTIVE_USER_KEY, currentUser);
+                    loadFromLocalBackup();
+                    activeCategoryFilter = 'All';
+                    updateAuthUI();
+                    renderNotesLine(false);
+                    closeAuthModal();
+                    showFeedback('Welcome back, ' + currentUser + '!');
+                }
+            }
+
+            function handleLogOut() {
+                const previousUser = currentUser;
+                currentUser = null;
+                localStorage.removeItem(ACTIVE_USER_KEY);
+                loadFromLocalBackup();
+                activeCategoryFilter = 'All';
+                updateAuthUI();
+                renderNotesLine(false);
+                showFeedback(previousUser ? 'Logged out of ' + previousUser + '.' : 'Logged out.');
+            }
+
+            /**
+             * Saves current notes list to browser localStorage as a reliable backup
+             */
+            function saveToLocalBackup() {
+                try {
+                    localStorage.setItem(getActiveNotesStorageKey(), JSON.stringify(notes));
+                } catch (err) {
+                    // Ignore storage quota or private-browsing errors
+                }
+            }
+
+            /**
+             * Loads notes from browser localStorage when Google URLs are blank or offline
+             */
+            function loadFromLocalBackup() {
+                try {
+                    const saved = localStorage.getItem(getActiveNotesStorageKey());
+                    if (!saved) {
+                        notes = [];
+                        noteSequence = 0;
+                        return;
+                    }
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        notes = parsed;
+                        noteSequence = notes.length;
+                    } else {
+                        notes = [];
+                        noteSequence = 0;
+                    }
+                } catch (err) {
+                    notes = [];
+                    noteSequence = 0;
+                }
+            }
+
+            /**
+             * Loads notes from browser localStorage when Google URLs are blank or offline
+             */
+            function loadFromLocalBackup() {
+                try {
+                    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+                    if (!saved) return;
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        notes = parsed;
+                        noteSequence = notes.length;
+                    }
+                } catch (err) {
+                    notes = [];
+                }
+            }
+
+            /**
+             * Sends a newly created note to Google Forms via no-cors POST
+             */
+            async function postNoteToGoogleForm(note) {
+                if (!GOOGLE_FORM_ACTION_URL || !GOOGLE_FORM_ACTION_URL.trim()) {
+                    return false;
+                }
+
+                const formBody = new URLSearchParams();
+                formBody.append(FORM_FIELDS.category, note.category || 'General');
+                formBody.append(FORM_FIELDS.noteText, note.text);
+                formBody.append(FORM_FIELDS.glowTheme, note.theme);
+                formBody.append(FORM_FIELDS.timeAdded, note.time);
+
+                try {
+                    await fetch(GOOGLE_FORM_ACTION_URL.trim(), {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                        },
+                        body: formBody.toString()
+                    });
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            /**
+             * Fetches existing notes from the Published Google Sheet CSV on page load / sync
+             * Skips Column 0 (Google Form's automatic Timestamp) and reads Columns 1-4
+             */
+            async function loadNotesFromGoogleSheet(showToast) {
+                if (!GOOGLE_SHEET_CSV_URL || !GOOGLE_SHEET_CSV_URL.trim()) {
+                    loadFromLocalBackup();
+                    renderNotesLine(false);
+                    if (showToast) {
+                        showFeedback('Using local backup (paste Google URLs in code to sync online).');
+                    }
+                    return;
+                }
+
+                try {
+                    if (showToast) {
+                        showFeedback('Syncing notes from Google Sheet...');
+                    }
+
+                    // Cache-busting query param ensures fresh rows from Google's published CSV
+                    const separator = GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?';
+                    const fetchUrl = GOOGLE_SHEET_CSV_URL.trim() + separator + '_t=' + Date.now();
+
+                    const response = await fetch(fetchUrl);
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+
+                    const csvText = await response.text();
+                    const rows = parseCsvRows(csvText).filter((r) => r.some((cell) => cell.trim() !== ''));
+
+                    if (rows.length <= 1) {
+                        // Only header row exists in Google Sheet so far
+                        notes = [];
+                        noteSequence = 0;
+                        saveToLocalBackup();
+                        renderNotesLine(false);
+                        if (showToast) {
+                            showFeedback('Connected to Google Sheet (0 notes saved yet).');
+                        }
+                        return;
+                    }
+
+                    // Row 0 is Google Sheet's header row (Timestamp, Category, Note Text, Glow Theme, Time Added)
+                    const dataRows = rows.slice(1);
+                    const loadedNotes = [];
+                    let seq = 0;
+
+                    dataRows.forEach((cols) => {
+                        // Column 0 is skipped (Google Form's automatic Timestamp)
+                        const categoryRaw = (cols[1] || '').trim();
+                        const textRaw = (cols[2] || '').trim();
+                        const themeRaw = (cols[3] || '').trim().toLowerCase();
+                        const timeRaw = (cols[4] || '').trim();
+
+                        if (!textRaw) return;
+
+                        seq += 1;
+                        loadedNotes.push({
+                            id: 'sheet-' + seq + '-' + textRaw.slice(0, 12),
+                            number: String(seq).padStart(2, '0'),
+                            category: categoryRaw || detectCategory(textRaw),
+                            text: textRaw,
+                            theme: VALID_THEMES.includes(themeRaw) ? themeRaw : 'amber',
+                            time: timeRaw || getFormattedTime()
+                        });
+                    });
+
+                    notes = loadedNotes;
+                    noteSequence = seq;
+                    saveToLocalBackup();
+                    renderNotesLine(false);
+
+                    if (showToast) {
+                        showFeedback('Loaded ' + notes.length + ' note' + (notes.length === 1 ? '' : 's') + ' from Google Sheet!');
+                    }
+                } catch (err) {
+                    loadFromLocalBackup();
+                    renderNotesLine(false);
+                    if (showToast) {
+                        showFeedback('Offline or Sheet unreachable — showing local backup.');
+                    }
+                }
+            }
+
+            /**
+             * Creates and adds a new glowing sticky note in a horizontal line
+             */
+            async function addNote() {
+                const rawText = noteInput.value.trim();
+
+                if (!rawText) {
+                    showFeedback('Please type a note before clicking Add.');
+                    noteInput.focus();
+                    return;
+                }
+
+                const chosenCategory = categorySelect.value === 'Auto'
+                    ? detectCategory(rawText)
+                    : categorySelect.value;
+
+                noteSequence += 1;
+                const newNote = {
+                    id: Date.now() + '-' + noteSequence,
+                    number: String(noteSequence).padStart(2, '0'),
+                    text: rawText,
+                    category: chosenCategory,
+                    theme: selectedTheme,
+                    time: getFormattedTime()
+                };
+
+                notes.push(newNote);
+                saveToLocalBackup();
+                noteInput.value = '';
+                categorySelect.value = 'Auto';
+
+                // If filtering by another category, switch to All or the new note's category so user sees it
+                if (activeCategoryFilter !== 'All' && activeCategoryFilter !== chosenCategory) {
+                    activeCategoryFilter = 'All';
+                }
+
+                showEncouragementBanner();
+                renderNotesLine(true);
+                noteInput.focus();
+
+                if (GOOGLE_FORM_ACTION_URL && GOOGLE_FORM_ACTION_URL.trim() !== '') {
+                    const sent = await postNoteToGoogleForm(newNote);
+                    showFeedback(
+                        sent
+                            ? 'Organized under ' + chosenCategory + ' & sent to your Google Form!'
+                            : 'Organized under ' + chosenCategory + ' (saved to local backup).'
+                    );
+                } else {
+                    showFeedback('Organized under ' + chosenCategory + ' (saved locally).');
+                }
+            }
+
+            /**
+             * Removes a single note from the current view & local backup
+             */
+            function deleteNote(id) {
+                notes = notes.filter((note) => note.id !== id);
+                saveToLocalBackup();
+                renderNotesLine(false);
+            }
+
+            /**
+             * Clears notes from the local view & local backup
+             */
+            function clearAllNotes() {
+                notes = [];
+                noteSequence = 0;
+                activeCategoryFilter = 'All';
+                saveToLocalBackup();
+                encouragementBanner.classList.remove('visible');
+                renderNotesLine(false);
+                noteInput.focus();
+            }
+
+            /**
+             * Automatically categorizes a note based on keywords in its text
+             */
+            function detectCategory(text) {
+                const lower = text.toLowerCase();
+
+                // Grocery keywords
+                if (/\b(milk|bread|eggs|cheese|butter|toilet paper|paper towel|grocery|groceries|apple|apples|banana|bananas|chicken|beef|rice|pasta|cereal|water|juice|coffee|tea|snack|snacks|fruit|veggies|vegetables|meat|soap|shampoo|toothpaste|detergent|buy)\b/.test(lower)) {
+                    return 'Grocery';
+                }
+
+                // Homework Assignment keywords
+                if (/\b(homework|assignment|essay|study|exam|quiz|test|project|worksheet|chapter|read|reading|math|science|history|english|biology|chemistry|lab|due|syllabus|paper|class|school|grade|report)\b/.test(lower)) {
+                    return 'Homework Assignment';
+                }
+
+                // Church Dates keywords
+                if (/\b(church|sunday|sermon|bible|prayer|worship|youth group|fellowship|pastor|devotional|scripture|service|choir|small group|ministry|mission|baptism|communion)\b/.test(lower)) {
+                    return 'Church Dates';
+                }
+
+                // Events keywords
+                if (/\b(event|party|birthday|wedding|dinner|lunch|meeting|concert|game|trip|vacation|holiday|celebration|appointment|doctor|dentist|rsvp|gathering|invite|festival)\b/.test(lower)) {
+                    return 'Events';
+                }
+
+                // Work & Errands keywords
+                if (/\b(work|email|call|pay|bill|bills|bank|post office|laundry|clean|dishes|trash|fix|repair|gas|car|errand|errands|schedule|client|shift)\b/.test(lower)) {
+                    return 'Work & Errands';
+                }
+
+                return 'General';
+            }
+
+            /**
+             * Formats current local time cleanly for the sticky note footer
+             */
+            function getFormattedTime() {
+                const now = new Date();
+                return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            /**
+             * Displays a short status message below the composer
+             */
+            function showFeedback(message) {
+                statusMessage.textContent = message;
+            }
+
+            /**
+             * Shows the encouraging message banner right beneath the composer
+             */
+            function showEncouragementBanner() {
+                encouragementText.textContent = ENCOURAGING_MESSAGE;
+                encouragementBanner.classList.remove('visible');
+                void encouragementBanner.offsetWidth;
+                encouragementBanner.classList.add('visible');
+            }
+
+            /**
+             * Renders clickable category filter pills above the organized line
+             */
+            function renderCategoryFilters() {
+                categoryFilterBar.innerHTML = '';
+                if (notes.length === 0) return;
+
+                const counts = { All: notes.length };
+                notes.forEach((n) => {
+                    const cat = n.category || 'General';
+                    counts[cat] = (counts[cat] || 0) + 1;
+                });
+
+                const categories = ['All', ...Object.keys(counts).filter((c) => c !== 'All').sort()];
+
+                categories.forEach((cat) => {
+                    const pill = document.createElement('button');
+                    pill.type = 'button';
+                    pill.className = 'filter-pill' + (activeCategoryFilter === cat ? ' active' : '');
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.textContent = cat;
+
+                    const countSpan = document.createElement('span');
+                    countSpan.className = 'filter-pill-count';
+                    countSpan.textContent = counts[cat];
+
+                    pill.appendChild(labelSpan);
+                    pill.appendChild(countSpan);
+
+                    pill.addEventListener('click', () => {
+                        activeCategoryFilter = cat;
+                        renderNotesLine(false);
+                    });
+
+                    categoryFilterBar.appendChild(pill);
+                });
+            }
+
+            /**
+             * Renders all sticky notes side-by-side in a horizontal line, grouped by category
+             */
+            function renderNotesLine(scrollToNewest) {
+                renderCategoryFilters();
+
+                // Remove existing note cards while preserving emptyState
+                const existingCards = notesLineTrack.querySelectorAll('.glow-note');
+                existingCards.forEach((card) => card.remove());
+
+                const visibleNotes = activeCategoryFilter === 'All'
+                    ? [...notes].sort((a, b) => (a.category || 'General').localeCompare(b.category || 'General'))
+                    : notes.filter((n) => (n.category || 'General') === activeCategoryFilter);
+
+                noteCount.textContent = visibleNotes.length;
+
+                if (notes.length === 0) {
+                    emptyState.style.display = 'flex';
+                    clearAllBtn.style.display = 'none';
+                    copyAllNotesBtn.style.display = 'none';
+                    saveSpreadsheetBtn.style.display = 'none';
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+                clearAllBtn.style.display = 'inline-block';
+                copyAllNotesBtn.style.display = 'inline-flex';
+                saveSpreadsheetBtn.style.display = 'inline-flex';
+
+                visibleNotes.forEach((note, index) => {
+                    const card = document.createElement('article');
+                    card.className = 'glow-note';
+                    card.setAttribute('data-theme', note.theme || 'amber');
+
+                    // Top bar: note number + delete button
+                    const topBar = document.createElement('div');
+                    topBar.className = 'note-top-bar';
+
+                    const indexSpan = document.createElement('span');
+                    indexSpan.className = 'note-index';
+
+                    const pip = document.createElement('span');
+                    pip.className = 'note-glow-pip';
+                    pip.setAttribute('aria-hidden', 'true');
+
+                    const numText = document.createTextNode('NOTE #' + String(index + 1).padStart(2, '0'));
+                    indexSpan.appendChild(pip);
+                    indexSpan.appendChild(numText);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'delete-note-btn';
+                    delBtn.title = 'Remove note';
+                    delBtn.setAttribute('aria-label', 'Remove note');
+                    delBtn.textContent = '×';
+                    delBtn.addEventListener('click', () => deleteNote(note.id));
+
+                    const copyBtn = document.createElement('button');
+                    copyBtn.type = 'button';
+                    copyBtn.className = 'copy-note-btn';
+                    copyBtn.title = 'Copy note text';
+                    copyBtn.setAttribute('aria-label', 'Copy note text');
+                    copyBtn.textContent = 'Copy';
+                    copyBtn.addEventListener('click', () => copyTextToClipboard(note.text, copyBtn));
+
+                    const topActions = document.createElement('div');
+                    topActions.className = 'note-top-actions';
+                    topActions.appendChild(copyBtn);
+                    topActions.appendChild(delBtn);
+
+                    topBar.appendChild(indexSpan);
+                    topBar.appendChild(topActions);
+
+                    // Category badge
+                    const catBadge = document.createElement('span');
+                    catBadge.className = 'note-category-badge';
+                    catBadge.textContent = note.category || 'General';
+
+                    // Note body text
+                    const bodyDiv = document.createElement('div');
+                    bodyDiv.className = 'note-body';
+                    bodyDiv.textContent = note.text;
+
+                    // Footer timestamp
+                    const footerDiv = document.createElement('div');
+                    footerDiv.className = 'note-footer';
+
+                    const tagSpan = document.createElement('span');
+                    tagSpan.textContent = 'ORGANIZED';
+
+                    const timeSpan = document.createElement('span');
+                    timeSpan.textContent = note.time || '';
+
+                    footerDiv.appendChild(tagSpan);
+                    footerDiv.appendChild(timeSpan);
+
+                    card.appendChild(topBar);
+                    card.appendChild(catBadge);
+                    card.appendChild(bodyDiv);
+                    card.appendChild(footerDiv);
+
+                    notesLineTrack.appendChild(card);
+                });
+
+                if (scrollToNewest) {
+                    notesLineTrack.scrollLeft = notesLineTrack.scrollWidth;
+                }
+            }
+
+            /**
+             * Copies text reliably to clipboard using a temporary textarea + execCommand
+             */
+            function copyTextToClipboard(text, triggerBtn) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                textarea.setSelectionRange(0, textarea.value.length);
+
+                let succeeded = false;
+                try {
+                    succeeded = document.execCommand('copy');
+                } catch (err) {
+                    succeeded = false;
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+
+                if (succeeded) {
+                    if (triggerBtn) {
+                        const original = triggerBtn.textContent;
+                        triggerBtn.textContent = 'Copied!';
+                        setTimeout(() => { triggerBtn.textContent = original; }, 1200);
+                    }
+                    showFeedback('Copied to clipboard!');
+                } else {
+                    showFeedback('Select the text and press Ctrl+C / Cmd+C to copy.');
+                }
+            }
+
+            /**
+             * Copies all currently visible notes as a formatted list
+             */
+            function copyAllVisibleNotes() {
+                const visibleNotes = activeCategoryFilter === 'All'
+                    ? [...notes].sort((a, b) => (a.category || 'General').localeCompare(b.category || 'General'))
+                    : notes.filter((n) => (n.category || 'General') === activeCategoryFilter);
+
+                if (visibleNotes.length === 0) {
+                    showFeedback('No notes to copy yet.');
+                    return;
+                }
+
+                const formatted = visibleNotes
+                    .map((n, idx) => (idx + 1) + '. [' + (n.category || 'General') + '] ' + n.text)
+                    .join('\n');
+
+                copyTextToClipboard(formatted, copyAllNotesBtn);
+            }
+
+            /**
+             * Escapes a single cell value safely for CSV export
+             */
+            function escapeCsvCell(value) {
+                const str = String(value == null ? '' : value);
+                if (/[",\r\n]/.test(str)) {
+                    return '"' + str.replace(/"/g, '""') + '"';
+                }
+                return str;
+            }
+
+            /**
+             * Parses CSV text safely, handling commas and newlines inside quotes
+             */
+            function parseCsvRows(csvText) {
+                const rows = [];
+                let row = [];
+                let cell = '';
+                let inQuotes = false;
+
+                for (let i = 0; i < csvText.length; i++) {
+                    const ch = csvText[i];
+                    const next = csvText[i + 1];
+
+                    if (inQuotes) {
+                        if (ch === '"' && next === '"') {
+                            cell += '"';
+                            i++;
+                        } else if (ch === '"') {
+                            inQuotes = false;
+                        } else {
+                            cell += ch;
+                        }
+                    } else {
+                        if (ch === '"') {
+                            inQuotes = true;
+                        } else if (ch === ',') {
+                            row.push(cell);
+                            cell = '';
+                        } else if (ch === '\r' && next === '\n') {
+                            row.push(cell);
+                            rows.push(row);
+                            row = [];
+                            cell = '';
+                            i++;
+                        } else if (ch === '\n' || ch === '\r') {
+                            row.push(cell);
+                            rows.push(row);
+                            row = [];
+                            cell = '';
+                        } else {
+                            cell += ch;
+                        }
+                    }
+                }
+
+                if (cell.length > 0 || row.length > 0) {
+                    row.push(cell);
+                    rows.push(row);
+                }
+                return rows;
+            }
+
+            /**
+             * Exports the current notes list as a downloadable CSV spreadsheet
+             */
+            function saveNotesToSpreadsheet() {
+                if (notes.length === 0) {
+                    showFeedback('Add at least one note before exporting a CSV.');
+                    return;
+                }
+
+                const sortedNotes = [...notes].sort((a, b) =>
+                    (a.category || 'General').localeCompare(b.category || 'General')
+                );
+
+                const lines = [
+                    ['Note #', 'Category', 'Note Text', 'Glow Theme', 'Time Added'].map(escapeCsvCell).join(',')
+                ];
+
+                sortedNotes.forEach((n, idx) => {
+                    lines.push([
+                        String(idx + 1).padStart(2, '0'),
+                        n.category || 'General',
+                        n.text,
+                        n.theme || 'amber',
+                        n.time || ''
+                    ].map(escapeCsvCell).join(','));
+                });
+
+                const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                const today = new Date().toISOString().slice(0, 10);
+
+                link.href = url;
+                link.download = 'your-organizer-notes-' + today + '.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showFeedback('Exported ' + sortedNotes.length + ' note(s) to CSV spreadsheet!');
+            }
+
+            /**
+             * Imports notes from a user-selected local CSV file
+             */
+            function handleSpreadsheetUpload(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const text = String(e.target.result || '');
+                        const rows = parseCsvRows(text).filter((r) => r.some((c) => c.trim() !== ''));
+
+                        if (rows.length === 0) {
+                            showFeedback('That CSV file appears to be empty.');
+                            return;
+                        }
+
+                        const firstRowLower = rows[0].map((c) => c.trim().toLowerCase());
+                        const hasHeader = firstRowLower.includes('note text') || firstRowLower.includes('category');
+                        const dataRows = hasHeader ? rows.slice(1) : rows;
+                        let importedCount = 0;
+
+                        dataRows.forEach((cols) => {
+                            let category = '';
+                            let noteText = '';
+                            let theme = 'amber';
+                            let time = getFormattedTime();
+
+                            if (cols.length >= 3) {
+                                category = (cols[1] || '').trim();
+                                noteText = (cols[2] || '').trim();
+                                const rawTheme = (cols[3] || '').trim().toLowerCase();
+                                if (VALID_THEMES.includes(rawTheme)) theme = rawTheme;
+                                if (cols[4] && cols[4].trim()) time = cols[4].trim();
+                            } else if (cols.length === 2) {
+                                category = (cols[0] || '').trim();
+                                noteText = (cols[1] || '').trim();
+                            } else {
+                                noteText = (cols[0] || '').trim();
+                            }
+
+                            if (!noteText) return;
+
+                            noteSequence += 1;
+                            notes.push({
+                                id: 'csv-' + Date.now() + '-' + noteSequence,
+                                number: String(noteSequence).padStart(2, '0'),
+                                category: category || detectCategory(noteText),
+                                text: noteText,
+                                theme: theme,
+                                time: time
+                            });
+                            importedCount += 1;
+                        });
+
+                        if (importedCount === 0) {
+                            showFeedback('No valid notes found in that spreadsheet.');
+                        } else {
+                            saveToLocalBackup();
+                            renderNotesLine(true);
+                            showFeedback('Loaded & organized ' + importedCount + ' note' + (importedCount === 1 ? '' : 's') + '!');
+                        }
+                    } catch (err) {
+                        showFeedback('Could not read that CSV file. Please try another.');
+                    } finally {
+                        csvFileInput.value = '';
+                    }
+                };
+
+                reader.readAsText(file);
+            }
+
+            // Glow color swatch selection handlers
+            swatchButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    swatchButtons.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedTheme = btn.getAttribute('data-color') || 'amber';
+                });
+            });
+
+            // Event Listeners
+            openSignUpBtn.addEventListener('click', () => openAuthModal('signup'));
+            openLogInBtn.addEventListener('click', () => openAuthModal('login'));
+            logOutBtn.addEventListener('click', handleLogOut);
+            authCloseBtn.addEventListener('click', closeAuthModal);
+            authSubmitBtn.addEventListener('click', handleAuthSubmit);
+            authModalBackdrop.addEventListener('click', (event) => {
+                if (event.target === authModalBackdrop) closeAuthModal();
+            });
+            authPinInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    handleAuthSubmit();
+                }
+            });
+            addNoteBtn.addEventListener('click', addNote);
+
+            noteInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addNote();
+                }
+            });
+
+            clearAllBtn.addEventListener('click', clearAllNotes);
+            syncSheetBtn.addEventListener('click', () => loadNotesFromGoogleSheet(true));
+            copyAllNotesBtn.addEventListener('click', copyAllVisibleNotes);
+            saveSpreadsheetBtn.addEventListener('click', saveNotesToSpreadsheet);
+            loadSpreadsheetBtn.addEventListener('click', () => csvFileInput.click());
+            csvFileInput.addEventListener('change', handleSpreadsheetUpload);
+
+            // Load existing entries from Published Google Sheet (or localStorage fallback) on page open
+            window.addEventListener('load', () => {
+                const savedUser = localStorage.getItem(ACTIVE_USER_KEY);
+                if (savedUser) {
+                    currentUser = savedUser;
+                }
+                updateAuthUI();
+                loadNotesFromGoogleSheet(false);
+                noteInput.focus();
+            });
+        })();
+    </script>
+</body>
+</html>
